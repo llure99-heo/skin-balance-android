@@ -36,6 +36,7 @@
 │  ├─ screenshot-3-care.png      # 1080×1920 (오늘의 진단·밸런스 게이지·케어)
 │  └─ screenshot-4-routine.png   # 1080×1920 (오늘의 스킨케어 루틴)
 ├─ docs/
+│  ├─ index.html          # GitHub Pages 루트 (privacy.html로 이동)
 │  └─ privacy.html        # GitHub Pages 공개용 개인정보처리방침 (www/privacy.html과 동일 내용)
 ├─ capacitor.config.json  # appId com.justinheo.skinbalance / appName 피부 밸런스 / webDir www
 ├─ package.json           # @capacitor/core·cli·android 6.2.4, @capacitor-community/admob 6.2.0
@@ -122,9 +123,9 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → Secret
 - [x] 512×512 앱 아이콘(`assets/icon-512.png`)·1024×500 피처 그래픽(`assets/feature-1024x500.png`)·Android 런처 아이콘/스플래시(`assets/android/`) 제작
 - [x] 갤럭시 스토어용 세로 스크린샷 4장(1080×1920) `store-assets/`에 정리
 - [x] 개인정보처리방침 `docs/privacy.html` 준비 (앱 이름·패키지명·문의 이메일 일치)
-- [ ] GitHub Variable `ADMOB_APP_ID` 설정
-- [ ] 릴리스 키스토어 생성 후 Secrets 4개 등록 → 서명된 `app-release.apk` 다운로드
-- [ ] GitHub Pages(`/docs`) 공개 → 개인정보처리방침 URL 확인
+- [x] GitHub Variable `ADMOB_APP_ID` 설정 (`ca-app-pub-5278537502646890~2802325409`)
+- [ ] 릴리스 키스토어 생성 후 Secrets 4개 등록 → 서명된 `app-release.apk` 다운로드 (현재 빌드는 서명되지 않은 `app-release-unsigned.apk`)
+- [x] GitHub Pages(`/docs`) 공개 → https://llure99-heo.github.io/skin-balance-android/privacy.html
 - [ ] Galaxy Store Seller Portal에서 무료 앱 등록·심사 제출 (문구는 `STORE_LISTING.md` 참고)
 - [ ] 실기기에서 사진 선택·분석, 루틴 저장, 광고 표시 확인
 

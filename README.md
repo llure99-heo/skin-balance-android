@@ -3,11 +3,16 @@
 `www/index.html` 하나로 동작하는 **오늘의 피부 밸런스 & 스킨케어 루틴** 웹앱을 Capacitor(6)로 감싸
 무료 GitHub Actions에서 디버그·릴리스 APK를 자동 빌드하는 프로젝트입니다.
 
+- 앱 이름: **피부 밸런스** (Skin Balance)
+- 패키지명(appId): `com.justinheo.skinbalance`
+- 버전: `1.0.0`
+- 저장소: https://github.com/llure99-heo/skin-balance-android
+
 ## 5줄 요약
 
-1. AdMob 광고 단위 ID는 `www/index.html`의 `ADMOB_CONFIG`에서 `bannerAdId`·`interstitialAdId`를 실제 ID로 바꾸고 `testMode`를 `false`로 변경합니다.
-2. AdMob 앱 ID는 GitHub 저장소의 **Settings > Secrets and variables > Actions > Variables**에 `ADMOB_APP_ID`를 추가하면 빌드 시 `AndroidManifest.xml`에 자동 반영됩니다.
-3. 릴리스 키스토어는 PC에서 `keytool` 명령으로 만든 뒤 `base64 -w 0`으로 인코딩해 Secret `ANDROID_KEYSTORE_BASE64`에 넣습니다.
+1. `www/index.html`의 `ADMOB_CONFIG`에 **실제 AdMob 광고 단위 ID**(배너 `skin_balance_banner`·전면 `skin_balance_interstitial`)를 넣고 `testMode: false`로 반영해 두었습니다.
+2. AdMob 앱 ID(`ca-app-pub-5278537502646890~2802325409`)는 GitHub 저장소의 **Settings > Secrets and variables > Actions > Variables**의 `ADMOB_APP_ID`로 빌드 시 `AndroidManifest.xml`에 자동 반영됩니다.
+3. 릴리스 키스토어는 `keytool`로 만든 뒤 `base64 -w 0`으로 인코딩해 Secret `ANDROID_KEYSTORE_BASE64`에 넣습니다(또는 `python`으로 만든 PKCS12 키스토어도 JDK 17에서 사용 가능).
 4. 같은 화면의 Secrets에 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` 3개를 추가하면 서명된 `app-release.apk`가 만들어집니다.
 5. 저장소에 push하거나 **Actions > Build Android APK > Run workflow**를 누르면 `skin-balance-apk-번호` 아티팩트에서 `app-debug.apk`와 릴리스 APK를 내려받을 수 있습니다.
 
@@ -16,45 +21,59 @@
 ```
 .
 ├─ www/
-│  ├─ index.html          # 앱 본체 (진단·루틴·기록·AdMob 브릿지·개인정보처리방침 모달 내장)
-│  └─ privacy.html        # 전체 개인정보처리방침 페이지
+│  ├─ index.html          # 앱 본체 (진단·루틴·기록·AdMob 브리지·개인정보처리방침 모달 내장)
+│  └─ privacy.html        # 전체 개인정보처리방침 페이지 (앱 내 링크용)
+├─ assets/
+│  ├─ icon-512.png        # 갤럭시 스토어 등록용 512×512 앱 아이콘 (꽉 찬 사각형, 불투명)
+│  ├─ feature-1024x500.png # 갤럭시 스토어 등록용 1024×500 피처 그래픽
+│  └─ android/            # 빌드 시 android/app/src/main/res/로 복사되는 런처 아이콘·스플래시
+│     ├─ mipmap-{mdpi..xxxhdpi}/ic_launcher.png · ic_launcher_round.png · ic_launcher_foreground.png
+│     ├─ drawable*/splash.png
+│     └─ values/ic_launcher_background.xml   (#3AA38F 적응형 아이콘 배경색)
+├─ store-assets/
+│  ├─ screenshot-1-hero.png      # 1080×1920 세로 스크린샷 (첫 화면)
+│  ├─ screenshot-2-balance.png   # 1080×1920 (부위별 밸런스·얼굴 맵)
+│  ├─ screenshot-3-care.png      # 1080×1920 (오늘의 진단·밸런스 게이지·케어)
+│  └─ screenshot-4-routine.png   # 1080×1920 (오늘의 스킨케어 루틴)
+├─ docs/
+│  └─ privacy.html        # GitHub Pages 공개용 개인정보처리방침 (www/privacy.html과 동일 내용)
 ├─ capacitor.config.json  # appId com.justinheo.skinbalance / appName 피부 밸런스 / webDir www
 ├─ package.json           # @capacitor/core·cli·android 6.2.4, @capacitor-community/admob 6.2.0
 ├─ package-lock.json
+├─ BUILD_AND_STORE_GUIDE.md   # 빌드·서명·갤럭시 스토어 등록 가이드
+├─ STORE_LISTING.md           # 스토어 등록 폼용 국문/영문 소개·키워드·개인정보처리방침 URL 초안
 └─ .github/workflows/build-apk.yml   # Node 20 + JDK 17 + Android SDK 34 → APK 자동 빌드·업로드
 ```
 
 `android/` 폴더는 저장소에 올리지 않습니다. 워크플로가 실행될 때마다 `npx cap add android`로 새로 만들고,
-AdMob 앱 ID·버전·서명 설정을 자동으로 주입한 뒤 Gradle로 빌드합니다.
+앱 아이콘·스플래시(`assets/android/`), AdMob 앱 ID, 버전, 서명 설정을 자동으로 주입한 뒤 Gradle로 빌드합니다.
 
-## AdMob 설정 방법
+## AdMob 설정 (반영 완료)
 
-### 1) 광고 단위 ID (앱 코드)
-
-`www/index.html` 상단 스크립트의 `ADMOB_CONFIG` 한 곳만 고치면 됩니다.
+### 1) 광고 단위 ID (앱 코드) — `www/index.html`
 
 ```js
 const ADMOB_CONFIG = {
-  bannerAdId: 'ca-app-pub-3940256099942544/6300978111',        // ← 배너 광고 단위 ID
-  interstitialAdId: 'ca-app-pub-3940256099942544/1033173712',  // ← 전면 광고 단위 ID
-  testMode: true,                 // 실제 광고 ID 적용 시 false
+  bannerAdId: 'ca-app-pub-5278537502646890/3708533765',        // skin_balance_banner (실제 배너)
+  interstitialAdId: 'ca-app-pub-5278537502646890/9555436019',  // skin_balance_interstitial (실제 전면)
+  testMode: false,                // 실제 광고 ID 적용 완료
   interstitialEverySaves: 3,      // 기록 저장 3회마다 전면 광고 1회 (0이면 끔)
   nonPersonalized: false
 };
 ```
 
-현재 값은 Google이 공식 제공하는 **테스트 ID**입니다. 테스트 ID와 `testMode: true` 상태에서는 실제 수익이 발생하지 않습니다.
-출시 전에는 AdMob 콘솔에서 만든 실제 배너·전면 광고 단위 ID로 바꾸고 `testMode: false`로 변경하세요.
-(웹 브라우저에서 열면 광고 대신 하단에 오늘의 스킨케어 팁 바가 표시됩니다.)
+- AdMob 앱 이름: `피부 밸런스`
+- AdMob 앱 ID: `ca-app-pub-5278537502646890~2802325409`
+- (웹 브라우저에서 열면 광고 대신 하단에 오늘의 스킨케어 팁 바가 표시됩니다.)
 
 ### 2) AdMob 앱 ID (AndroidManifest 자동 주입)
 
-GitHub 저장소 → **Settings → Secrets and variables → Actions → Variables → New repository variable**
+GitHub 저장소 → **Settings → Secrets and variables → Actions → Variables**
 
 - 이름: `ADMOB_APP_ID`
-- 값: AdMob 콘솔의 앱 ID (예: `ca-app-pub-1234567890123456~1234567890`)
+- 값: `ca-app-pub-5278537502646890~2802325409`
 
-설정하지 않으면 빌드는 Google 테스트 앱 ID(`ca-app-pub-3940256099942544~3347511713`)로 진행됩니다.
+설정하지 않으면 빌드는 Google 테스트 앱 ID(`ca-app-pub-3940256099942544~3347511713`)로 진행되니 주의하세요.
 
 ## 릴리스 키스토어 설정
 
@@ -94,17 +113,19 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → Secret
 ## 개인정보처리방침 페이지
 
 - 앱 하단의 **개인정보처리방침** 링크를 누르면 앱 안 모달이 열리고, 모달의 **전체 개인정보처리방침 보기**를 누르면 `www/privacy.html`로 이동합니다.
-- 갤럭시 스토어 등록 화면에 개인정보처리방침 URL을 요구하면, 이 저장소를 GitHub Pages(또는 별도 웹 서버)로 공개해 `privacy.html` 주소를 넣거나, 앱 내 모달로 안내할 수 있습니다.
-- 문의처는 스토어 등록 정보에 표시되는 개발자 연락처를 그대로 안내하도록 작성되어 있습니다.
+- 문의처: **llure99@naver.com** · 앱 이름: 피부 밸런스 · 패키지명: `com.justinheo.skinbalance`
+- 공개 URL(갤럭시 스토어 등록용): GitHub Pages로 `docs/`를 공개하면 `https://llure99-heo.github.io/skin-balance-android/privacy.html` 로 접근할 수 있습니다.
 
 ## 갤럭시 스토어 출시 체크리스트
 
-- [ ] Galaxy Store Seller Portal(셀러 계정) 로그인 및 무료 앱 등록
-- [ ] AdMob 실제 배너·전면 광고 단위 ID로 `ADMOB_CONFIG` 교체 + `testMode: false`
+- [x] AdMob 실제 배너·전면 광고 단위 ID로 `ADMOB_CONFIG` 교체 + `testMode: false`
+- [x] 512×512 앱 아이콘(`assets/icon-512.png`)·1024×500 피처 그래픽(`assets/feature-1024x500.png`)·Android 런처 아이콘/스플래시(`assets/android/`) 제작
+- [x] 갤럭시 스토어용 세로 스크린샷 4장(1080×1920) `store-assets/`에 정리
+- [x] 개인정보처리방침 `docs/privacy.html` 준비 (앱 이름·패키지명·문의 이메일 일치)
 - [ ] GitHub Variable `ADMOB_APP_ID` 설정
 - [ ] 릴리스 키스토어 생성 후 Secrets 4개 등록 → 서명된 `app-release.apk` 다운로드
-- [ ] 개인정보처리방침 URL(GitHub Pages 등) 준비 또는 앱 내 모달로 제출
-- [ ] 스크린샷·앱 아이콘(512×512)·앱 소개 문구 준비 (현재 런처 아이콘은 Capacitor 기본 아이콘)
+- [ ] GitHub Pages(`/docs`) 공개 → 개인정보처리방침 URL 확인
+- [ ] Galaxy Store Seller Portal에서 무료 앱 등록·심사 제출 (문구는 `STORE_LISTING.md` 참고)
 - [ ] 실기기에서 사진 선택·분석, 루틴 저장, 광고 표시 확인
 
 ## 참고

@@ -658,7 +658,7 @@
       <h4>4. 기록 삭제</h4>
       <p>아래 <strong>기기에 저장된 기록 전체 삭제</strong>를 누르거나 앱을 삭제하면 기기에 저장된 모든 기록이 바로 지워집니다.</p>
       <h4>5. 문의</h4>
-      <p>개인정보 관련 문의는 스토어 등록 정보에 표시된 개발자 연락처로 보내 주세요.</p>
+      <p>개인정보 관련 문의는 <strong>llure99@naver.com</strong>으로 보내 주세요.<br>앱 이름: 피부 밸런스 · 패키지명: com.justinheo.skinbalance</p>
       <p class="privacy-meta">시행일: 2026년 12월 19일</p>
     </div>
     <div class="m-actions">
@@ -1176,11 +1176,12 @@ document.getElementById('saveLogBtn').addEventListener('click', () => {
 });
 
 /* ============ AdMob (Capacitor) ============ */
-/* 출시 전 교체: 아래 ADMOB_CONFIG의 bannerAdId를 정배 님 AdMob 광고 단위 ID로 바꾸고 testMode를 false로 변경 */
+/* AdMob 설정 (앱 이름: 피부 밸런스 / 앱 ID: ca-app-pub-5278537502646890~2802325409)
+   AndroidManifest의 AdMob 앱 ID는 GitHub Actions Variables의 ADMOB_APP_ID로 주입됩니다. */
 const ADMOB_CONFIG = {
-  bannerAdId: 'ca-app-pub-3940256099942544/6300978111',        // Google 공식 테스트 배너 ID
-  interstitialAdId: 'ca-app-pub-3940256099942544/1033173712',  // Google 공식 테스트 전면 ID
-  testMode: true,                 // 실제 광고 ID로 교체하면 false
+  bannerAdId: 'ca-app-pub-5278537502646890/3708533765',        // skin_balance_banner (실제 배너 광고 단위)
+  interstitialAdId: 'ca-app-pub-5278537502646890/9555436019',  // skin_balance_interstitial (실제 전면 광고 단위)
+  testMode: false,                // 실제 광고 ID 적용 완료
   interstitialEverySaves: 3,      // 기록 저장 3회마다 전면 광고 1회 (0이면 사용 안 함)
   nonPersonalized: false
 };

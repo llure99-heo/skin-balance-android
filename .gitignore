@@ -1,9 +1,11 @@
 node_modules/
 android/
+!assets/android/
 .gradle/
 build/
 *.jks
 *.keystore
+*.p12
 keystore.properties
 local.properties
 .DS_Store

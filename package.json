@@ -1,0 +1,22 @@
+{
+  "name": "skin-balance-galaxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "오늘의 피부 밸런스 & 스킨케어 루틴 — 삼성 갤럭시 스토어용 Capacitor 하이브리드 앱",
+  "scripts": {
+    "add:android": "cap add android",
+    "sync": "cap sync android",
+    "build:apk": "cd android && ./gradlew assembleDebug assembleRelease"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "6.2.0",
+    "@capacitor/android": "6.2.4",
+    "@capacitor/core": "6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.4"
+  }
+}

@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="description" content="오늘의 피부 밸런스를 진단하고 매일 따라 하는 스킨케어 루틴을 정리해 주는 앱입니다.">
+<meta name="color-scheme" content="light dark">
+<title>피부 밸런스 — 오늘의 스킨케어 루틴</title>
+<style>
+  :root{
+    --ad-h:60px;
+    --sat:env(safe-area-inset-top, 0px);
+    --sab:env(safe-area-inset-bottom, 0px);
+    --sal:env(safe-area-inset-left, 0px);
+    --sar:env(safe-area-inset-right, 0px);
+    --bg:#f4f1ea;
+    --paper:#fffdf8;
+    --paper-2:#f8f4ec;
+    --ink:#1d2420;
+    --muted:#6d766e;
+    --line:#e4ddcf;
+    --line-2:#d3cab8;
+    --accent:#5f7a68;
+    --sage:var(--accent);
+    --sage-soft:color-mix(in srgb, var(--accent) 12%, var(--paper));
+    --sage-deep:color-mix(in srgb, var(--accent) 62%, var(--ink));
+    --dry:#b07b4f;      --dry-soft:#f6e9da;
+    --oily:#5b7f8c;     --oily-soft:#e5eef1;
+    --sens:#a8665f;     --sens-soft:#f7e6e2;
+    --normal:var(--accent); --normal-soft:var(--sage-soft);
+    --m-moist:#5d8296;
+    --m-oil:#b98a58;
+    --m-calm:#6f8b74;
+    --panel:#1e2621;
+    --panel-ink:#f2ede1;
+    --panel-muted:#a9b3a8;
+    --shadow:0 24px 48px -32px rgba(29,36,32,.42);
+    --shadow-sm:0 10px 24px -18px rgba(29,36,32,.4);
+    --r-lg:22px;
+    --r-md:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101312;
+      --paper:#181d1a;
+      --paper-2:#1d231f;
+      --ink:#ece7db;
+      --muted:#9ba49b;
+      --line:#2a312b;
+      --line-2:#3b433b;
+      --dry:#d8a877;      --dry-soft:#2a2118;
+      --oily:#89b3c2;     --oily-soft:#182528;
+      --sens:#d98d85;     --sens-soft:#2b1d1c;
+      --m-moist:#8ab2c6;
+      --m-oil:#d3a877;
+      --m-calm:#9db8a3;
+      --panel:#0c0f0d;
+      --panel-ink:#ece7db;
+      --panel-muted:#8f9a8f;
+      --shadow:0 24px 48px -32px rgba(0,0,0,.8);
+      --shadow-sm:0 10px 24px -18px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{
+    margin:0;
+    padding-top:var(--sat);
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 12% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+      radial-gradient(700px 460px at 96% 4%, color-mix(in srgb, var(--dry) 7%, transparent), transparent 72%);
+    background-repeat:no-repeat;
+    color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    line-height:1.6;
+    font-size:15px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{
+    max-width:1080px;margin:0 auto;
+    padding-top:0;
+    padding-right:calc(22px + var(--sar));
+    padding-bottom:calc(56px + var(--ad-h) + var(--sab));
+    padding-left:calc(22px + var(--sal));
+  }
+  @media (max-width:640px){
+    .page{
+      padding-right:calc(16px + var(--sar));
+      padding-bottom:calc(48px + var(--ad-h) + var(--sab));
+      padding-left:calc(16px + var(--sal));
+    }
+    #faceMap{max-width:224px}
+    .lockup-mark{display:none}
+    .top-right .btn.line{display:none}
+    .top-right .btn.ink{padding:9px 14px}
+    .zone.wide .bars{grid-template-columns:1fr}
+  }
+
+  /* ---------- type ---------- */
+  .serif{font-family:'Hahmlet','Pretendard',serif}
+  .num{font-family:'Bodoni Moda','Hahmlet',serif;font-variant-numeric:tabular-nums}
+  .eyebrow{
+    font-family:'Bodoni Moda','Hahmlet',serif;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  h1,h2,h3{margin:0;font-family:'Hahmlet','Pretendard',serif;font-weight:500;letter-spacing:-.015em}
+  p{margin:0}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:22px 0 20px;border-bottom:1px solid var(--line);
+  }
+  .lockup{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;min-width:0}
+  .seal{
+    width:36px;height:36px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line-2);border-radius:10px;
+    font-family:'Bodoni Moda',serif;font-size:17px;font-weight:500;
+    color:var(--sage-deep);background:var(--paper);
+  }
+  .lockup-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .lockup-name{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lockup-mark{font-family:'Bodoni Moda',serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .top-right{display:flex;align-items:center;gap:10px;flex:none}
+  .datestamp{font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:.12em;color:var(--muted)}
+  @media (max-width:560px){ .datestamp{display:none} }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    appearance:none;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);
+    border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:600;font-family:inherit;
+    cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.sm{padding:9px 15px;font-size:12.5px}
+  .btn.ink{background:var(--panel);color:var(--panel-ink);border-color:var(--panel)}
+  .btn.primary{background:var(--sage-deep);color:#fff;border-color:var(--sage-deep)}
+  @media (prefers-color-scheme: dark){ .btn.primary{color:#0d1210} }
+  .btn.ghost{background:transparent}
+  .btn.line{background:transparent;border-color:var(--line-2)}
+  .link{
+    appearance:none;border:0;background:none;padding:0;font-family:inherit;font-size:12.5px;
+    color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+  .link:hover{color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center;
+    padding:46px 0 52px;
+  }
+  @media (max-width:900px){ .hero{grid-template-columns:1fr;gap:30px;padding:32px 0 40px} }
+  .hero-copy .eyebrow{display:block;margin-bottom:18px}
+  .hero h1{
+    font-size:clamp(33px,4.7vw,52px);line-height:1.24;letter-spacing:-.02em;font-weight:400;
+  }
+  .hero h1 em{font-style:normal;color:var(--sage-deep)}
+  .hero-lead{margin-top:20px;color:var(--muted);font-size:15px;max-width:34em;line-height:1.75}
+  .hero-actions{display:flex;align-items:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+  .hero-stats{
+    display:flex;gap:34px;margin:36px 0 0;padding-top:22px;border-top:1px solid var(--line);
+  }
+  .hero-stats div{display:flex;flex-direction:column;gap:2px}
+  .hero-stats dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .hero-stats dd{margin:0;font-family:'Bodoni Moda',serif;font-size:26px;line-height:1}
+
+  /* ---------- stage ---------- */
+  .stage{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:12px;box-shadow:var(--shadow);
+  }
+  .stage-inner{
+    position:relative;border-radius:16px;overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 8%, var(--paper-2)), var(--paper-2));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1px solid var(--line);padding:18px 18px 16px;
+  }
+  .stage-placeholder{display:flex;flex-direction:column;align-items:center;padding:26px 20px 30px;text-align:center}
+  .stage-placeholder svg{width:180px;height:auto;margin-bottom:14px}
+  .ph-badge{
+    font-family:'Bodoni Moda',serif;font-size:10px;letter-spacing:.2em;color:var(--muted);
+    border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;background:var(--paper);
+  }
+  .stage-cta{padding:10px 0 2px;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .stage-inner.has-photo .stage-placeholder,
+  .stage-inner.has-photo .stage-cta{display:none}
+  .canvas-wrap{display:none;width:100%;line-height:0}
+  .stage-inner.has-photo .canvas-wrap{display:block}
+  canvas{width:100%;height:auto;display:block}
+  .stage-foot{
+    display:flex;align-items:center;gap:9px;padding:11px 6px 3px;font-size:11.5px;color:var(--muted);
+  }
+  .dot-live{width:7px;height:7px;border-radius:50%;background:var(--sage);flex:none;box-shadow:0 0 0 3px var(--sage-soft)}
+  .stage-foot .link{margin-left:auto}
+
+  /* ---------- section ---------- */
+  .section{padding:44px 0 8px;border-top:1px solid var(--line)}
+  .section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .section-no{font-family:'Bodoni Moda',serif;font-size:12px;letter-spacing:.16em;color:var(--sage-deep);padding-bottom:6px}
+  .section-head h2{font-size:clamp(21px,2.6vw,27px);line-height:1.3}
+  .section-head p{color:var(--muted);font-size:13px;margin-bottom:2px;margin-left:auto;max-width:36em}
+  @media (max-width:700px){ .section-head p{margin-left:0;flex-basis:100%} }
+
+  /* ---------- diagnosis ---------- */
+  .diag-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:26px;align-items:start}
+  @media (max-width:900px){ .diag-grid{grid-template-columns:1fr} }
+  .diagram-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:22px;box-shadow:var(--shadow-sm);position:sticky;top:calc(18px + var(--sat));
+  }
+  @media (max-width:900px){ .diagram-card{position:static} }
+  .diagram-card .eyebrow{display:block;margin-bottom:6px}
+  #faceMap{width:100%;max-width:300px;margin:0 auto;display:block;touch-action:manipulation}
+  .face-line path,.face-line circle{fill:none;stroke:var(--line-2);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+  .face-line .pupil{fill:var(--line-2);stroke:none}
+  .face-line .brow{stroke-width:1.5;stroke:var(--muted);opacity:.55}
+  .hs{cursor:pointer}
+  .hs ellipse{transition:fill-opacity .25s ease, stroke-width .25s ease}
+  .hs text{
+    font-family:'Bodoni Moda',sans-serif;font-size:8px;letter-spacing:.02em;
+    fill:var(--muted);text-anchor:middle;pointer-events:none;
+  }
+  .hs.on ellipse{stroke-width:2}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .legend span{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* ---------- zone cards ---------- */
+  .zone-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){ .zone-list{grid-template-columns:1fr} }
+  .zone{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);
+    padding:16px 16px 14px;box-shadow:var(--shadow-sm);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .zone.focus{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft), var(--shadow-sm)}
+  .zone.wide{grid-column:1 / -1}
+  .zone.wide .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px}
+  .zone.wide .seg{max-width:300px}
+  .z-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;cursor:pointer}
+  .z-id{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .z-no{font-family:'Bodoni Moda',serif;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+  .z-id h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+  .z-tag{
+    font-size:10px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:1px 7px;align-self:center;
+  }
+  .chip{
+    font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .chip[data-state="dry"]{background:var(--dry-soft);color:var(--dry)}
+  .chip[data-state="oily"]{background:var(--oily-soft);color:var(--oily)}
+  .chip[data-state="sens"]{background:var(--sens-soft);color:var(--sens)}
+  .chip[data-state="normal"]{background:var(--sage-soft);color:var(--sage-deep)}
+
+  .bars{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+  .bar{display:grid;grid-template-columns:30px 1fr 24px;align-items:center;gap:9px}
+  .bar .lb{font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
+  .track{height:4px;border-radius:99px;background:var(--paper-2);border:1px solid var(--line);overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px;transition:width .55s cubic-bezier(.2,.7,.3,1)}
+  .track i[data-k="m"]{background:var(--m-moist)}
+  .track i[data-k="o"]{background:var(--m-oil)}
+  .track i[data-k="c"]{background:var(--m-calm)}
+  .bar b{font-family:'Bodoni Moda',serif;font-size:11.5px;font-weight:500;text-align:right;color:var(--ink)}
+
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--paper-2);border-radius:10px;padding:3px;border:1px solid var(--line)}
+  .seg-btn{
+    appearance:none;border:1px solid transparent;background:transparent;border-radius:8px;
+    font-family:inherit;font-size:11.5px;font-weight:600;color:var(--muted);
+    padding:6px 0;cursor:pointer;transition:background .15s ease,color .15s ease;
+  }
+  .seg-btn:hover{color:var(--ink)}
+  .seg-btn.on{background:var(--paper);color:var(--ink);border-color:var(--line-2);box-shadow:0 2px 6px -3px rgba(0,0,0,.25)}
+  .seg-btn.on[data-state="dry"]{color:var(--dry)}
+  .seg-btn.on[data-state="oily"]{color:var(--oily)}
+  .seg-btn.on[data-state="sens"]{color:var(--sens)}
+  .seg-btn.on[data-state="normal"]{color:var(--sage-deep)}
+
+  /* ---------- prescription (dark panel) ---------- */
+  .rx{
+    margin-top:34px;background:var(--panel);color:var(--panel-ink);
+    border-radius:var(--r-lg);padding:34px;position:relative;overflow:hidden;
+  }
+  .rx::after{
+    content:"";position:absolute;right:-140px;top:-160px;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), transparent 68%);
+    pointer-events:none;
+  }
+  .rx-grid{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;position:relative}
+  .rx-gauge-wrap{display:flex;justify-content:center}
+  @media (max-width:760px){ .rx{padding:26px 22px} .rx-grid{grid-template-columns:1fr;gap:24px} }
+  .rx .eyebrow{color:var(--panel-muted);display:block;margin-bottom:12px}
+  .rx h3{font-size:clamp(24px,3.4vw,34px);line-height:1.25;letter-spacing:-.02em;color:var(--panel-ink)}
+  .rx-type{display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.06em;padding:5px 13px;border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--panel-ink) 30%, transparent);color:var(--panel-ink)}
+  .rx p{margin-top:16px;color:var(--panel-muted);font-size:13.5px;line-height:1.75;max-width:44em}
+  .gauge{width:132px;height:132px;flex:none}
+  .gauge .g-bg{fill:none;stroke:color-mix(in srgb, var(--panel-ink) 14%, transparent);stroke-width:6}
+  .gauge .g-fg{fill:none;stroke:color-mix(in srgb, var(--accent) 62%, #fff);stroke-width:6;stroke-linecap:round;
+    transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.3,1)}
+  .gauge .g-num{font-family:'Bodoni Moda',serif;font-size:31px;fill:var(--panel-ink)}
+  .gauge .g-cap{font-family:'Pretendard',sans-serif;font-size:8px;letter-spacing:.18em;fill:var(--panel-muted)}
+
+  .care-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-top:22px}
+  @media (max-width:900px){ .care-grid{grid-template-columns:1fr} }
+  .care{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:22px;box-shadow:var(--shadow-sm);
+  }
+  .care-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .care h4{margin:0;font-family:'Hahmlet',serif;font-size:17.5px;font-weight:500;letter-spacing:-.01em}
+  .care .zones-of{font-size:11px;color:var(--muted);margin-bottom:12px}
+  .care .tip{font-size:13px;color:var(--muted);line-height:1.72;margin-bottom:4px}
+  .care .rule{height:1px;background:var(--line);margin:16px 0 6px}
+  .prod-head{font-family:'Bodoni Moda',serif;font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:8px}
+  .product{
+    display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .product:last-child{border-bottom:0;padding-bottom:0}
+  .p-brand{font-size:10.5px;letter-spacing:.06em;color:var(--muted)}
+  .p-name{font-size:13.5px;font-weight:600;grid-column:1;letter-spacing:-.01em}
+  .p-meta{font-size:11px;color:var(--muted);grid-column:1}
+  .p-dot{grid-row:1 / span 3;grid-column:2;align-self:center;width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+
+  /* ---------- history ---------- */
+  .hist-wrap{display:grid;grid-template-columns:1fr 250px;gap:26px;align-items:start}
+  @media (max-width:820px){ .hist-wrap{grid-template-columns:1fr} }
+  .hist-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .hist-row{
+    display:grid;grid-template-columns:64px 1fr auto auto;gap:14px;align-items:center;
+    padding:14px 2px;border-bottom:1px solid var(--line);
+  }
+  .h-date{font-family:'Bodoni Moda',serif;font-size:14px;color:var(--inksolid,var(--ink))}
+  .h-sum{font-size:13.5px;font-weight:600}
+  .h-detail{font-size:11.5px;color:var(--muted);grid-column:2}
+  .h-dots{display:flex;gap:4px;grid-column:3;grid-row:1 / span 2}
+  .h-dots i{width:7px;height:7px;border-radius:50%}
+  .h-score{font-family:'Bodoni Moda',serif;font-size:13px;color:var(--muted);grid-column:4;grid-row:1 / span 2}
+  .hist-empty{padding:22px 2px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+  .chart-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:18px;box-shadow:var(--shadow-sm)}
+  .chart-card .eyebrow{display:block;margin-bottom:2px}
+  .chart-card .chart-cap{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .chart{display:flex;align-items:flex-end;gap:7px;height:86px}
+  .chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;align-items:center;height:100%}
+  .chart .col i{width:100%;border-radius:5px 5px 3px 3px;background:linear-gradient(to top, var(--sage-deep), color-mix(in srgb, var(--accent) 45%, var(--paper)));min-height:4px}
+  .chart .col span{font-family:'Bodoni Moda',serif;font-size:9px;color:var(--muted)}
+
+  /* ---------- footer ---------- */
+  .foot{
+    margin-top:48px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:11.5px;color:var(--muted);line-height:1.7;
+  }
+  .foot .brandline{font-family:'Bodoni Moda',serif;letter-spacing:.18em;text-transform:uppercase;font-size:10px}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(18,22,19,.5);backdrop-filter:blur(4px);padding:0;
+  }
+  @media (min-width:640px){ .modal{align-items:center;padding:24px} }
+  .modal-card{
+    background:var(--paper);border:1px solid var(--line);width:100%;max-width:440px;
+    border-radius:22px 22px 0 0;padding:26px 24px calc(24px + var(--sab));
+    box-shadow:0 40px 80px -30px rgba(0,0,0,.5);animation:sheet .28s cubic-bezier(.2,.8,.3,1);
+  }
+  @media (min-width:640px){ .modal-card{border-radius:22px;padding-bottom:24px} }
+  .modal-card.wide{max-width:640px;max-height:86vh;overflow:auto}
+  @keyframes sheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .modal-card h3{font-size:21px;margin:6px 0 8px;letter-spacing:-.02em}
+  .modal-card p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+  .m-actions{display:flex;flex-direction:column;gap:9px}
+  .m-actions .btn{justify-content:center}
+  .m-actions .link{text-align:center;margin-top:6px}
+
+  .cfg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .x-btn{appearance:none;border:1px solid var(--line-2);background:transparent;color:var(--muted);
+    width:32px;height:32px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex:none}
+  .privacy-body{font-size:13px;color:var(--muted);line-height:1.72;max-height:46vh;overflow:auto;padding-right:4px;margin:6px 0 18px}
+  .privacy-body h4{margin:14px 0 4px;font-family:'Hahmlet',serif;font-size:14px;font-weight:600;color:var(--ink)}
+  .privacy-body h4:first-of-type{margin-top:4px}
+  .privacy-body p{font-size:13px;color:var(--muted);line-height:1.72;margin:0 0 6px}
+  .privacy-note{padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);color:var(--ink);font-size:12.5px;line-height:1.65;margin-bottom:8px}
+  .privacy-note strong{color:var(--ink)}
+  .privacy-meta{font-size:11.5px;color:var(--muted);margin-top:10px !important}
+  .danger-link{color:var(--sens) !important;border-color:color-mix(in srgb, var(--sens) 35%, var(--line-2)) !important}
+
+  /* ---------- routine ---------- */
+  .routine-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow-sm)}
+  .routine-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+  .routine-head h3{font-size:19px}
+  .routine-progress{font-family:'Bodoni Moda',serif;font-size:12.5px;letter-spacing:.04em;color:var(--muted)}
+  .routine-bar{height:4px;border-radius:99px;background:var(--paper-2);border:1px solid var(--line);overflow:hidden;margin:10px 0 18px}
+  .routine-bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .35s ease}
+  .routine-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){ .routine-grid{grid-template-columns:1fr} }
+  .routine-group h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:'Hahmlet',serif;font-size:14.5px;font-weight:500}
+  .routine-group h4 span{font-family:'Bodoni Moda',serif;font-size:9.5px;letter-spacing:.18em;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 7px}
+  .routine-list{display:flex;flex-direction:column;gap:8px}
+  .routine-item{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);cursor:pointer;transition:border-color .15s ease,background .15s ease}
+  .routine-item:hover{border-color:var(--line-2)}
+  .routine-item input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;margin:2px 0 0;border:1.5px solid var(--line-2);border-radius:6px;background:var(--paper);cursor:pointer;position:relative;transition:background .15s ease,border-color .15s ease}
+  .routine-item input:checked{background:var(--sage-deep);border-color:var(--sage-deep)}
+  .routine-item input:checked::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  @media (prefers-color-scheme: dark){ .routine-item input:checked::after{border-color:#0d1210} }
+  .routine-item .r-txt{font-size:13px;line-height:1.55;min-width:0}
+  .routine-item .r-sub{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .routine-item.done{border-color:color-mix(in srgb, var(--accent) 35%, var(--line));background:var(--sage-soft)}
+  .routine-item.done .r-main{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb, var(--muted) 55%, transparent)}
+
+  /* ---------- bottom ad slot ---------- */
+  .ad-slot{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    min-height:calc(var(--ad-h) + var(--sab));
+    padding:0 var(--sar) var(--sab) var(--sal);
+    background:var(--paper);border-top:1px solid var(--line);
+    display:flex;align-items:stretch;justify-content:center;
+    box-shadow:0 -12px 28px -24px rgba(29,36,32,.45);
+  }
+  .ad-tip{display:flex;align-items:center;gap:9px;width:100%;max-width:1080px;padding:0 16px;min-height:var(--ad-h);font-size:11.5px;color:var(--muted);line-height:1.45}
+  .ad-tip .ad-badge{font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:.16em;color:var(--sage-deep);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px;flex:none;background:var(--paper-2)}
+  .ad-slot.is-native .ad-tip{visibility:hidden}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + var(--ad-h) + var(--sab));transform:translate(-50%,14px);
+    background:var(--panel);color:var(--panel-ink);padding:11px 20px;border-radius:999px;
+    font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s ease;z-index:120;
+    box-shadow:0 16px 30px -16px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<div class="page" id="top">
+
+  <header class="topbar">
+    <a class="lockup" href="#top">
+      <span class="seal" id="brandSeal">B</span>
+      <span class="lockup-txt">
+        <span class="lockup-name" id="brandName">피부 밸런스</span>
+        <span class="lockup-mark" id="brandMark">SKIN BALANCE</span>
+      </span>
+    </a>
+    <div class="top-right">
+      <span class="datestamp" id="dateStamp"></span>
+      <button class="btn ink sm" id="saveLogBtn">오늘 기록 저장</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Today's Skin Balance</span>
+      <h1 class="serif">오늘의 피부 밸런스,<br><em>루틴으로 이어가세요.</em></h1>
+      <p class="hero-lead">
+        T존과 U존, 다섯 부위의 수분·유분·진정 밸런스를 확인하고
+        오늘 바로 따라 할 스킨케어 루틴을 받아 보세요.
+        한 장의 사진과 스무 초의 기록이면 충분합니다.
+      </p>
+      <div class="hero-actions">
+        <button class="btn primary" id="pickPhotoBtn">사진으로 분석하기</button>
+        <a class="btn ghost" href="#zones">직접 조정하기</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>Parts</dt><dd>5</dd></div>
+        <div><dt>Balance</dt><dd>3</dd></div>
+        <div><dt>Records</dt><dd id="statDays">0</dd></div>
+      </dl>
+    </div>
+
+    <div class="stage">
+      <div class="stage-inner" id="stageInner">
+        <div class="stage-placeholder">
+          <svg viewBox="0 0 240 300" aria-hidden="true">
+            <g fill="none" stroke="var(--line-2)" stroke-width="1.4" stroke-linecap="round">
+              <path d="M120,26 C164,26 192,62 192,116 C192,158 186,192 168,222 C154,246 138,260 120,260 C102,260 86,246 72,222 C54,192 48,158 48,116 C48,62 76,26 120,26 Z"/>
+              <path d="M56,104 C60,58 88,34 120,34 C152,34 180,58 184,104"/>
+              <path d="M76,142 C86,134 100,134 108,142 C100,150 86,150 76,142 Z"/>
+              <path d="M132,142 C140,134 154,134 164,142 C154,150 140,150 132,142 Z"/>
+              <path d="M120,146 C118,164 114,176 110,184 C114,188 118,189 120,189 C122,189 126,188 130,184 C126,176 122,164 120,146"/>
+              <path d="M104,212 C112,206 128,206 136,212"/>
+              <path d="M104,212 C112,224 128,224 136,212"/>
+            </g>
+            <g fill="none" stroke="var(--sage)" stroke-width="1.1" stroke-dasharray="3 4" opacity=".65">
+              <ellipse cx="120" cy="92" rx="44" ry="21"/>
+              <ellipse cx="78" cy="178" rx="21" ry="29"/>
+              <ellipse cx="162" cy="178" rx="21" ry="29"/>
+            </g>
+          </svg>
+          <span class="ph-badge">FRONT · BARE FACE</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap"><canvas id="faceCanvas"></canvas></div>
+        <div class="stage-cta">
+          <button class="btn primary" id="pickPhotoBtn2">촬영 · 앨범에서 올리기</button>
+          <span style="font-size:11px;color:var(--muted)">정면 · 맨얼굴 사진 1장</span>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <span class="dot-live"></span>
+        <span id="stageStatus">사진을 올리면 다섯 부위를 자동으로 분석합니다</span>
+        <button class="link" id="againBtn" hidden>다시 촬영</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="zones">
+    <div class="section-head">
+      <span class="section-no">01</span>
+      <h2 class="serif">부위별 밸런스</h2>
+      <p>얼굴의 다섯 부위를 각각 기록합니다. 사진 분석 뒤에도 당김이나 번들거림에 맞춰 직접 조정할 수 있어요.</p>
+    </div>
+
+    <div class="diag-grid">
+      <div class="diagram-card">
+        <span class="eyebrow">Face Map</span>
+        <svg id="faceMap" viewBox="0 0 240 320" role="img" aria-label="부위별 피부 상태 다이어그램">
+          <g class="face-line">
+            <path d="M46,140 C36,132 32,148 38,162 C42,172 48,176 52,172"/>
+            <path d="M194,140 C204,132 208,148 202,162 C198,172 192,176 188,172"/>
+            <path d="M100,258 C100,276 96,292 88,304"/>
+            <path d="M140,258 C140,276 144,292 152,304"/>
+            <path d="M120,26 C164,26 192,62 192,116 C192,158 186,192 168,222 C154,246 138,260 120,260 C102,260 86,246 72,222 C54,192 48,158 48,116 C48,62 76,26 120,26 Z"/>
+            <path d="M56,104 C60,58 88,34 120,34 C152,34 180,58 184,104"/>
+            <path class="brow" d="M74,126 C84,118 98,118 106,124"/>
+            <path class="brow" d="M134,124 C142,118 156,118 166,126"/>
+            <path d="M76,142 C86,134 100,134 108,142 C100,150 86,150 76,142 Z"/>
+            <path d="M132,142 C140,134 154,134 164,142 C154,150 140,150 132,142 Z"/>
+            <circle class="pupil" cx="92" cy="142" r="2.1"/>
+            <circle class="pupil" cx="148" cy="142" r="2.1"/>
+            <path d="M120,146 C118,164 114,176 110,184 C114,188 118,189 120,189 C122,189 126,188 130,184 C126,176 122,164 120,146"/>
+            <path d="M104,212 C112,206 128,206 136,212"/>
+            <path d="M104,212 C112,224 128,224 136,212"/>
+          </g>
+          <g id="hotspots"></g>
+        </svg>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="zone-list" id="zoneList"></div>
+    </div>
+
+    <div class="rx">
+      <div class="rx-grid">
+        <div>
+          <span class="eyebrow">Today's Diagnosis</span>
+          <h3 class="serif" id="rxTitle">복합성 · T존 지성 / U존 건조</h3>
+          <span class="rx-type" id="rxType">밸런스 타입 · 복합성</span>
+          <p id="rxSummary">T존과 U존의 제형을 나누어 바르는 것이 좋습니다.</p>
+        </div>
+        <div class="rx-gauge-wrap"><svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="g-bg" cx="60" cy="60" r="50"/>
+          <circle class="g-fg" id="gaugeFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+          <text class="g-num" id="gaugeNum" x="60" y="64" text-anchor="middle">0</text>
+          <text class="g-cap" x="60" y="80" text-anchor="middle">BALANCE</text>
+        </svg></div>
+      </div>
+    </div>
+
+    <div class="care-grid" id="careGrid"></div>
+  </section>
+
+  <section class="section" id="routine">
+    <div class="section-head">
+      <span class="section-no">02</span>
+      <h2 class="serif">오늘의 스킨케어 루틴</h2>
+      <p>오늘 진단에 맞춰 아침·저녁 할 일을 정리했습니다. 하나씩 체크하며 매일의 피부 흐름을 만들어 보세요.</p>
+    </div>
+    <div class="routine-card">
+      <div class="routine-head">
+        <h3 class="serif" id="routineTitle">오늘의 루틴</h3>
+        <span class="routine-progress" id="routineProgress">0 / 6 완료</span>
+      </div>
+      <div class="routine-bar" aria-hidden="true"><i id="routineBar" style="width:0%"></i></div>
+      <div class="routine-grid">
+        <div class="routine-group">
+          <h4><span>AM</span> 아침 루틴</h4>
+          <div class="routine-list" id="routineAm"></div>
+        </div>
+        <div class="routine-group">
+          <h4><span>PM</span> 저녁 루틴</h4>
+          <div class="routine-list" id="routinePm"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="history">
+    <div class="section-head">
+      <span class="section-no">03</span>
+      <h2 class="serif">측정 기록</h2>
+      <p>오늘의 밸런스를 저장하면 날짜별로 쌓입니다. 같은 부위가 어떻게 달라지는지 흐름으로 확인하세요.</p>
+    </div>
+    <div class="hist-wrap">
+      <ul class="hist-list" id="histList"></ul>
+      <div class="chart-card">
+        <span class="eyebrow">Recent Balance</span>
+        <div class="chart-cap">최근 기록의 밸런스 점수</div>
+        <div class="chart" id="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <div class="brandline" id="footMark">SKIN BALANCE</div>
+      <div id="footTagline">오늘의 피부 밸런스 · 맞춤 스킨케어 루틴</div>
+      <div>사진 분석은 조명·촬영 환경에 따라 달라질 수 있는 참고용 진단이며, 피부과 진료를 대신하지 않습니다.</div>
+    </div>
+    <div style="text-align:right">
+      <div>기록은 이 기기에만 저장되며 외부 서버로 전송되지 않습니다.</div>
+      <div id="footDate"></div>
+      <button class="link" id="openPrivacy" style="margin-top:4px">개인정보처리방침</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 사진 촬영 확인 -->
+<div class="modal" id="selfieModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="selfieTitle">
+    <span class="eyebrow">Photo Guide</span>
+    <h3 class="serif" id="selfieTitle">셀카 카메라로 바로 찍을까요?</h3>
+    <p>정면을 바라보고 조명은 얼굴 정면에서. 되도록 화장을 지운 맨얼굴이 정확합니다. 앨범에 이미 찍어 둔 사진이 있다면 그 사진을 골라도 됩니다.</p>
+    <div class="m-actions">
+      <button class="btn primary" id="confirmSelfieBtn">네, 셀카로 찍기</button>
+      <button class="btn line" id="pickGalleryBtn">앨범에서 고르기</button>
+      <button class="link" id="cancelAskBtn">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 개인정보처리방침 -->
+<div class="modal" id="privacyModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="cfg-head">
+      <div>
+        <span class="eyebrow">Privacy Policy</span>
+        <h3 class="serif" id="privacyTitle">개인정보처리방침</h3>
+      </div>
+      <button class="x-btn" id="privacyCloseX" aria-label="닫기">×</button>
+    </div>
+    <div class="privacy-body">
+      <div class="privacy-note">입력한 피부 기록·사진은 <strong>사용자 기기 내부(localStorage)</strong>에만 저장되며 외부 서버로 전송되지 않습니다. 단, 무료 앱 제공을 위해 Google AdMob 광고가 포함될 수 있습니다.</div>
+      <h4>1. 기기에만 저장되는 정보</h4>
+      <p>부위별 피부 상태, 밸런스 수치, 오늘의 루틴 체크, 측정 기록은 이 기기의 저장소에만 보관됩니다. 회원가입이나 로그인이 없으며 이름·전화번호·이메일 같은 개인정보를 수집하지 않습니다.</p>
+      <h4>2. 사진 처리</h4>
+      <p>이용자가 선택한 얼굴 사진은 기기 안에서 부위별 밝기와 붉은기를 분석하는 데에만 사용하며, 저장하거나 외부로 전송하지 않습니다.</p>
+      <h4>3. 광고 안내 (Google AdMob)</h4>
+      <p>무료 앱 제공을 위해 Google AdMob 광고가 포함될 수 있습니다. AdMob은 광고 게재를 위해 광고 ID 등 기기 정보를 수집·이용할 수 있으며, 피부 기록과 사진은 광고 사업자에게 제공하지 않습니다. 자세한 내용은 Google 개인정보처리방침을 확인해 주세요.</p>
+      <h4>4. 기록 삭제</h4>
+      <p>아래 <strong>기기에 저장된 기록 전체 삭제</strong>를 누르거나 앱을 삭제하면 기기에 저장된 모든 기록이 바로 지워집니다.</p>
+      <h4>5. 문의</h4>
+      <p>개인정보 관련 문의는 스토어 등록 정보에 표시된 개발자 연락처로 보내 주세요.</p>
+      <p class="privacy-meta">시행일: 2026년 12월 19일</p>
+    </div>
+    <div class="m-actions">
+      <a class="btn line" id="privacyFullLink" href="privacy.html">전체 개인정보처리방침 보기</a>
+      <button class="btn line sm danger-link" id="wipeDataBtn" type="button">기기에 저장된 기록 전체 삭제</button>
+      <button class="btn primary" id="privacyCloseBtn" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="cameraInput" accept="image/*" capture="user" style="display:none">
+<input type="file" id="galleryInput" accept="image/*" style="display:none">
+
+<!-- 하단 고정 광고 영역: Capacitor 네이티브에서는 AdMob 배너가 이 영역을 차지하고, 웹에서는 오늘의 팁 바가 표시됩니다 -->
+<div class="ad-slot" id="adSlot" role="complementary" aria-label="광고 및 오늘의 팁">
+  <div class="ad-tip" id="adTip">
+    <span class="ad-badge">TIP</span>
+    <span id="adTipText">세안 후 3분 안에 첫 수분 단계를 바르면 건조를 줄일 수 있어요.</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ data ============ */
+const STATES = [
+  { key:'dry',    label:'건성', note:'당김 · 각질' },
+  { key:'normal', label:'균형', note:'안정' },
+  { key:'oily',   label:'지성', note:'번들거림' },
+  { key:'sens',   label:'민감', note:'붉은기 · 자극' }
+];
+const STATE_LABEL = { dry:'건성', normal:'균형', oily:'지성', sens:'민감' };
+const PRESET = {
+  dry:    { m:30, o:24, c:74 },
+  normal: { m:68, o:52, c:84 },
+  oily:   { m:54, o:86, c:68 },
+  sens:   { m:46, o:42, c:26 }
+};
+
+const ZONES = [
+  { id:'forehead',   name:'이마',        short:'이마',   zone:'T존',     no:'01', def:'oily',   rx:0.50, ry:0.24, hx:120, hy:92,  hrx:45, hry:21 },
+  { id:'nose',       name:'코 · 나비존', short:'코',     zone:'T존',     no:'02', def:'oily',   rx:0.50, ry:0.56, hx:120, hy:166, hrx:14, hry:31 },
+  { id:'leftCheek',  name:'왼쪽 볼',     short:'왼 볼',  zone:'U존',     no:'03', def:'dry',    rx:0.275, ry:0.66, hx:78,  hy:178, hrx:21, hry:29 },
+  { id:'rightCheek', name:'오른쪽 볼',   short:'오른 볼', zone:'U존',     no:'04', def:'dry',    rx:0.725, ry:0.66, hx:162, hy:178, hrx:21, hry:29 },
+  { id:'chin',       name:'턱 · 입가',   short:'턱',     zone:'U존',     no:'05', def:'normal', rx:0.50, ry:0.85, hx:120, hy:234, hrx:26, hry:14 }
+];
+
+const BASE_GUIDE = {
+  dry: {
+    label:'건성', head:'수분 + 장벽 레이어링',
+    tip:'세안 직후 3분 안에 수분 세럼을 먼저 펴 바르고, 세라마이드 크림을 한 겹 더 얹어 수분이 빠져나가지 않게 막아 주세요.',
+    products:[
+      { brand:'에스트라', name:'아토베리어 365 크림', meta:'세라마이드 · 장벽 크림' },
+      { brand:'토리든', name:'다이브인 저분자 히알루론산 세럼', meta:'수분 세럼 · 레이어링 1단계' },
+      { brand:'라네즈', name:'워터뱅크 블루 히알루로닉 크림', meta:'수분 크림 · 산뜻한 마무리' }
+    ]
+  },
+  oily: {
+    label:'지성', head:'가벼운 수분 + 피지 조절',
+    tip:'유분이 많은 크림은 피하고, 젤 타입 수분크림이나 나이아신아마이드·BHA 세럼으로 유수분 밸런스만 맞춰 주세요. 세안은 미온수로 짧게.',
+    products:[
+      { brand:'이니스프리', name:'그린티 씨드 히알루론산 세럼', meta:'수분 · 산뜻한 젤 세럼' },
+      { brand:'닥터지', name:'레드 블레미쉬 수딩 크림', meta:'진정 수분크림 · 논오일' },
+      { brand:'폴라초이스', name:'2% BHA 리퀴드', meta:'피지 · 모공 관리' }
+    ]
+  },
+  sens: {
+    label:'민감', head:'진정 시카 · 장벽 회복',
+    tip:'각질 제거와 고농도 비타민·레티놀은 잠시 쉬고, 판테놀·마데카소사이드·병풀 성분으로 진정 위주로 발라 주세요. 새 제품은 한 부위에 먼저 테스트하세요.',
+    products:[
+      { brand:'라로슈포제', name:'시카플라스트 밤 B5+', meta:'판테놀 · 진정 밤' },
+      { brand:'아벤느', name:'시칼파트 플러스 크림', meta:'진정 · 장벽 보호' },
+      { brand:'라운드랩', name:'자작나무 수분 크림', meta:'저자극 수분 보습' }
+    ]
+  },
+  normal: {
+    label:'균형', head:'기본 보습 유지',
+    tip:'유수분 균형이 안정적입니다. 얇은 로션 한 단계와 낮의 자외선 차단제만 꾸준히 유지해도 충분해요. 새로운 제품은 하나씩만 더하세요.',
+    products:[
+      { brand:'피지오겔', name:'데일리 모이스쳐 로제션', meta:'데일리 보습 · 저자극' },
+      { brand:'달바', name:'워터풀 톤업 선크림', meta:'자외선 차단 · 수분감' },
+      { brand:'아누아', name:'어성초 77 수딩 토너', meta:'결 정돈 · 수분 토너' }
+    ]
+  }
+};
+
+/* ============ guide ============ */
+let GUIDE = clone(BASE_GUIDE);
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* ============ state ============ */
+function getState(id, fb){
+  const v = localStorage.getItem('skin_zone_' + id);
+  return v || fb;
+}
+function setState(id, v){ localStorage.setItem('skin_zone_' + id, v); }
+
+function getMetrics(id, state){
+  try {
+    const raw = localStorage.getItem('skin_metric_' + id);
+    if (raw) {
+      const m = JSON.parse(raw);
+      if (typeof m.m === 'number') return m;
+    }
+  } catch(e){}
+  return Object.assign({}, PRESET[state] || PRESET.normal);
+}
+function setMetrics(id, m){ localStorage.setItem('skin_metric_' + id, JSON.stringify(m)); }
+
+function getHistory(){
+  try { return JSON.parse(localStorage.getItem('skin_history') || '[]'); } catch(e){ return []; }
+}
+function saveHistory(list){ localStorage.setItem('skin_history', JSON.stringify(list)); }
+
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, Math.round(v))); }
+function zoneScore(m){
+  const s = 100 - Math.abs(m.m - 66) * 0.55 - Math.abs(m.o - 52) * 0.45 - (100 - m.c) * 0.35;
+  return clamp(s, 0, 100);
+}
+function balanceScore(){
+  let sum = 0;
+  ZONES.forEach(z => { sum += zoneScore(getMetrics(z.id, getState(z.id, z.def))); });
+  return Math.round(sum / ZONES.length);
+}
+
+/* ============ date ============ */
+const WEEK = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+function todayKey(){
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+function fmtDate(key){
+  const p = key.split('-');
+  return p[0] + '.' + p[1] + '.' + p[2];
+}
+function fmtShort(key){
+  const p = key.split('-');
+  return p[1] + '.' + p[2];
+}
+
+/* ============ render ============ */
+let focusZone = null;
+
+function renderLegend(){
+  document.getElementById('legend').innerHTML = STATES.map(s =>
+    '<span><i style="background:var(--' + s.key + ')"></i>' + s.label + '</span>'
+  ).join('');
+}
+
+function renderHotspots(){
+  const g = document.getElementById('hotspots');
+  g.innerHTML = ZONES.map(z => {
+    const st = getState(z.id, z.def);
+    const on = focusZone === z.id;
+    const color = 'var(--' + st + ')';
+    return '<g class="hs' + (on ? ' on' : '') + '" data-zone="' + z.id + '" role="button" tabindex="0" aria-label="' + z.name + ' ' + STATE_LABEL[st] + '">'
+      + '<ellipse cx="' + z.hx + '" cy="' + z.hy + '" rx="' + z.hrx + '" ry="' + z.hry + '" fill="' + color + '" fill-opacity="' + (on ? 0.24 : 0.14) + '" stroke="' + color + '" stroke-width="' + (on ? 2 : 1.3) + '"/>'
+      + '<text x="' + z.hx + '" y="' + (z.hy + 3) + '">' + z.no + '</text>'
+      + '</g>';
+  }).join('');
+}
+
+function renderZones(){
+  document.getElementById('zoneList').innerHTML = ZONES.map(z => {
+    const st = getState(z.id, z.def);
+    const m = getMetrics(z.id, st);
+    const pills = STATES.map(s =>
+      '<button class="seg-btn' + (s.key === st ? ' on' : '') + '" data-zone="' + z.id + '" data-state="' + s.key + '" title="' + s.note + '">' + s.label + '</button>'
+    ).join('');
+    return '<div class="zone' + (z.id === 'chin' ? ' wide' : '') + (focusZone === z.id ? ' focus' : '') + '" data-zone="' + z.id + '">'
+      + '<div class="z-top" data-focus="' + z.id + '">'
+      +   '<div class="z-id"><span class="z-no">' + z.no + '</span><h3>' + z.name + '</h3><span class="z-tag">' + z.zone + '</span></div>'
+      +   '<span class="chip" data-state="' + st + '">' + STATE_LABEL[st] + '</span>'
+      + '</div>'
+      + '<div class="bars">'
+      +   bar('수분', 'm', m.m)
+      +   bar('유분', 'o', m.o)
+      +   bar('진정', 'c', m.c)
+      + '</div>'
+      + '<div class="seg">' + pills + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function bar(label, key, val){
+  return '<div class="bar"><span class="lb">' + label + '</span>'
+    + '<div class="track"><i data-k="' + key + '" style="width:' + val + '%"></i></div>'
+    + '<b class="num">' + val + '</b></div>';
+}
+
+function renderDiagnosis(){
+  const counts = { dry:0, normal:0, oily:0, sens:0 };
+  ZONES.forEach(z => counts[getState(z.id, z.def)]++);
+
+  let type = '복합성 밸런스';
+  let head = '복합성 · T존 지성 / U존 건조';
+  let summary = '얼굴 전체에 같은 크림을 바르기보다, T존과 U존의 제형을 나누어 바르는 것이 좋습니다.';
+
+  if (counts.sens >= 2) {
+    type = '민감 · 진정 우선형';
+    head = '진정이 먼저, 그다음 보습';
+    summary = '붉은기나 자극이 느껴지는 부위가 많습니다. 장벽 회복과 진정 케어를 우선하고, 새로운 제품은 한 번에 하나씩만 더하세요.';
+  } else if (counts.dry >= 4) {
+    type = '전반적 건성형';
+    head = '수분을 붙잡는 장벽 케어';
+    summary = '수분과 유분이 함께 부족한 편입니다. 보습 레이어링과 세라마이드 크림 마무리, 실내 가습이 도움이 됩니다.';
+  } else if (counts.oily >= 4) {
+    type = '전반적 지성형';
+    head = '산뜻한 수분, 피지는 조절';
+    summary = '피지 분비가 활발한 편입니다. 무거운 크림 대신 젤 수분과 모공 관리 루틴이 잘 맞습니다.';
+  } else if (counts.normal >= 4 && counts.oily === 0) {
+    type = '이상적 균형형';
+    head = '지금의 균형을 유지하세요';
+    summary = '전반적인 밸런스가 안정적입니다. 과한 제품보다 기본 보습과 낮의 자외선 차단을 꾸준히 유지하세요.';
+  } else {
+    const tz = ['forehead', 'nose'].map(id => getState(id, 'normal'));
+    const uz = ['leftCheek', 'rightCheek', 'chin'].map(id => getState(id, 'normal'));
+    const pick = arr => arr.includes('oily') ? 'oily' : arr.includes('dry') ? 'dry' : arr.includes('sens') ? 'sens' : 'normal';
+    const T = pick(tz), U = pick(uz);
+    type = '복합성 (T존 ' + STATE_LABEL[T] + ' · U존 ' + STATE_LABEL[U] + ')';
+    const combo = T + '-' + U;
+    const heads = {
+      'oily-dry': ['T존은 가볍게, U존은 두껍게', '이마·코는 번들거리고 볼은 당기는 복합성입니다. 부위별로 제형과 양을 다르게 나누어 바르는 것이 핵심입니다.'],
+      'oily-normal': ['T존은 가볍게, U존은 차분하게', 'T존에 유분이 몰리고 U존은 안정적인 복합성입니다. T존은 젤 타입으로 얇게, U존은 보습 크림으로 한 겹 더 얹어 주세요.'],
+      'oily-sens': ['T존은 산뜻하게, U존은 진정부터', 'T존은 피지 조절이 필요하고 U존은 붉은기가 있는 복합성입니다. 진정 제품을 U존에 먼저 바르고 T존은 가볍게 마무리하세요.'],
+      'normal-dry': ['T존은 그대로, U존은 한 겹 더', 'T존은 안정적이고 볼만 당기는 복합성입니다. 볼에 수분 세럼과 크림을 한 겹 더 얹어 주세요.'],
+      'dry-normal': ['T존부터 수분을 채우세요', '이마가 당기는 편이고 볼은 안정적입니다. T존에도 가벼운 수분 레이어를 먼저 발라 주세요.'],
+      'normal-sens': ['U존의 붉은기를 먼저 가라앉히세요', '볼과 턱에 자극이 있는 편입니다. 진정 케어를 우선하고 T존은 기본 보습만 유지하세요.']
+    };
+    const pickC = heads[combo] || ['부위마다 다르게 바르세요', '부위별 상태가 다릅니다. 건조한 곳은 두껍게, 유분이 많은 곳은 얇게 나누어 바르세요.'];
+    head = pickC[0];
+    summary = pickC[1];
+  }
+
+  document.getElementById('rxTitle').textContent = head;
+  document.getElementById('rxType').textContent = '밸런스 타입 · ' + type;
+  document.getElementById('rxSummary').textContent = summary;
+
+  const score = balanceScore();
+  document.getElementById('gaugeNum').textContent = score;
+  const C = 2 * Math.PI * 50;
+  document.getElementById('gaugeFg').setAttribute('stroke-dasharray', C.toFixed(2));
+  document.getElementById('gaugeFg').setAttribute('stroke-dashoffset', (C * (1 - score / 100)).toFixed(2));
+
+  const activeKeys = ['sens', 'dry', 'oily', 'normal'].filter(k => counts[k] > 0);
+  document.getElementById('careGrid').innerHTML = activeKeys.map(k => {
+    const g = GUIDE[k];
+    const zonesOf = ZONES.filter(z => getState(z.id, z.def) === k).map(z => z.short).join(' · ');
+    return '<article class="care">'
+      + '<div class="care-top"><h4 class="serif">' + g.head + '</h4><span class="chip" data-state="' + k + '">' + g.label + '</span></div>'
+      + '<div class="zones-of">' + zonesOf + '</div>'
+      + '<p class="tip">' + g.tip + '</p>'
+      + '<div class="rule"></div>'
+      + '<div class="prod-head">RECOMMENDED</div>'
+      + g.products.map(p =>
+          '<div class="product"><span class="p-brand">' + p.brand + '</span>'
+          + '<span class="p-name">' + p.name + '</span>'
+          + '<span class="p-meta">' + p.meta + '</span>'
+          + '<i class="p-dot"></i></div>'
+        ).join('')
+      + '</article>';
+  }).join('');
+}
+
+function renderHistory(){
+  const list = getHistory();
+  const ul = document.getElementById('histList');
+  if (!list.length) {
+    ul.innerHTML = '<li class="hist-empty">아직 저장된 기록이 없습니다. 상단의 <strong>오늘 기록 저장</strong>을 눌러 첫 기록을 남겨 보세요.</li>';
+  } else {
+    ul.innerHTML = list.slice(0, 6).map(h => {
+      const st = h.states || {};
+      const dots = ZONES.map(z => {
+        const v = st[z.id] || getState(z.id, z.def);
+        return '<i style="background:var(--' + v + ')" title="' + z.name + ' ' + STATE_LABEL[v] + '"></i>';
+      }).join('');
+      return '<li class="hist-row">'
+        + '<span class="h-date num">' + fmtShort(h.date) + '</span>'
+        + '<span class="h-sum">' + h.summary + '</span>'
+        + '<span class="h-detail">' + (h.detail || '') + '</span>'
+        + '<span class="h-dots">' + dots + '</span>'
+        + '<span class="h-score num">' + (h.score || '—') + '</span>'
+        + '</li>';
+    }).join('');
+  }
+
+  const chart = document.getElementById('chart');
+  const recent = list.slice(0, 7).reverse();
+  if (!recent.length) {
+    chart.innerHTML = '<div style="font-size:12px;color:var(--muted);align-self:center;margin:auto">기록이 쌓이면 그래프로 보여 드립니다.</div>';
+  } else {
+    chart.innerHTML = recent.map(h => {
+      const s = h.score || 0;
+      const hh = Math.max(8, Math.min(100, ((s - 40) / 60) * 100));
+      return '<div class="col"><i style="height:' + hh.toFixed(1) + '%"></i><span>' + fmtShort(h.date).replace('.', '/') + '</span></div>';
+    }).join('');
+  }
+  document.getElementById('statDays').textContent = list.length;
+}
+
+function renderAll(){
+  renderHotspots();
+  renderZones();
+  renderDiagnosis();
+  renderRoutine();
+  renderHistory();
+}
+
+/* ============ interaction ============ */
+function setFocus(id, scroll){
+  focusZone = (focusZone === id) ? null : id;
+  renderHotspots();
+  renderZones();
+  if (focusZone && scroll) {
+    const el = document.querySelector('.zone[data-zone="' + id + '"]');
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+}
+
+document.getElementById('zoneList').addEventListener('click', e => {
+  const seg = e.target.closest('.seg-btn');
+  if (seg) {
+    const id = seg.dataset.zone, st = seg.dataset.state;
+    setState(id, st);
+    setMetrics(id, Object.assign({}, PRESET[st]));
+    focusZone = id;
+    renderAll();
+    return;
+  }
+  const top = e.target.closest('[data-focus]');
+  if (top) setFocus(top.dataset.focus, false);
+});
+
+document.getElementById('hotspots').addEventListener('click', e => {
+  const g = e.target.closest('.hs');
+  if (g) setFocus(g.dataset.zone, true);
+});
+document.getElementById('hotspots').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const g = e.target.closest('.hs');
+  if (g) { e.preventDefault(); setFocus(g.dataset.zone, true); }
+});
+
+/* ============ photo ============ */
+const modal = document.getElementById('selfieModal');
+function openSelfie(){ modal.hidden = false; }
+function closeSelfie(){ modal.hidden = true; }
+document.getElementById('pickPhotoBtn').addEventListener('click', openSelfie);
+document.getElementById('pickPhotoBtn2').addEventListener('click', openSelfie);
+document.getElementById('againBtn').addEventListener('click', openSelfie);
+document.getElementById('confirmSelfieBtn').addEventListener('click', () => {
+  closeSelfie();
+  document.getElementById('cameraInput').click();
+});
+document.getElementById('pickGalleryBtn').addEventListener('click', () => {
+  closeSelfie();
+  document.getElementById('galleryInput').click();
+});
+document.getElementById('cancelAskBtn').addEventListener('click', closeSelfie);
+modal.addEventListener('click', e => { if (e.target === modal) closeSelfie(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeSelfie(); });
+
+document.getElementById('cameraInput').addEventListener('change', e => handleFile(e.target.files && e.target.files[0]));
+document.getElementById('galleryInput').addEventListener('change', e => handleFile(e.target.files && e.target.files[0]));
+
+function handleFile(file){
+  if (!file) return;
+  const status = document.getElementById('stageStatus');
+  status.textContent = '사진을 읽는 중…';
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      status.textContent = '부위별 빛 반사와 붉은기를 분석하는 중…';
+      setTimeout(() => analyzeImage(img), 420);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function analyzeImage(img){
+  const canvas = document.getElementById('faceCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const W = 520;
+  const H = Math.round((img.height / img.width) * W);
+  canvas.width = W;
+  canvas.height = H;
+  ctx.drawImage(img, 0, 0, W, H);
+  const inner = document.getElementById('stageInner');
+  inner.classList.add('has-photo');
+  document.getElementById('againBtn').hidden = false;
+
+  ZONES.forEach(z => {
+    const cx = Math.round(z.rx * W);
+    const cy = Math.round(z.ry * H);
+    const r = Math.max(14, Math.round(W * 0.052));
+    const x0 = Math.max(0, cx - r), y0 = Math.max(0, cy - r);
+    const w = Math.min(W - x0, r * 2), h = Math.min(H - y0, r * 2);
+    let data;
+    try { data = ctx.getImageData(x0, y0, w, h).data; } catch(e){ return; }
+
+    let sumL = 0, sumR = 0, sumG = 0, sumB = 0, bright = 0;
+    const total = data.length / 4;
+    for (let i = 0; i < data.length; i += 4) {
+      const R = data[i], G = data[i+1], B = data[i+2];
+      const lum = 0.299 * R + 0.587 * G + 0.114 * B;
+      sumL += lum; sumR += R; sumG += G; sumB += B;
+      if (lum > 214) bright++;
+    }
+    const avgL = sumL / total;
+    const shine = bright / total;
+
+    const totalRgb = sumR + sumG + sumB;
+    const redIdx = ((sumR - sumG) / Math.max(1, totalRgb)) * 100;
+    const moist = clamp(86 - Math.max(0, avgL - 150) * 0.7 - Math.max(0, shine - 0.15) * 40, 8, 96);
+    const oil = clamp(16 + shine * 180 + Math.max(0, avgL - 168) * 0.5, 4, 98);
+    const calm = clamp(96 - redIdx * 3.6, 10, 96);
+
+    let st = 'normal';
+    if (calm < 44) st = 'sens';
+    else if (oil > 70) st = 'oily';
+    else if (moist < 52) st = 'dry';
+
+    setState(z.id, st);
+    setMetrics(z.id, { m: moist, o: oil, c: calm });
+  });
+
+  drawMarkers(ctx, W, H);
+  focusZone = null;
+  renderAll();
+  document.getElementById('stageStatus').textContent = '사진 분석 완료 · 부위를 눌러 조정할 수 있어요';
+  showToast('사진 부위별 분석이 반영되었습니다');
+  document.getElementById('zones').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function drawMarkers(ctx, W, H){
+  const colors = {
+    dry: cssVar('--dry'), oily: cssVar('--oily'), sens: cssVar('--sens'), normal: cssVar('--normal')
+  };
+  ZONES.forEach(z => {
+    const st = getState(z.id, z.def);
+    const cx = z.rx * W, cy = z.ry * H;
+    const r = Math.max(14, W * 0.052);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = colors[st] || '#5f7a68';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const label = STATE_LABEL[st];
+    ctx.font = '600 12px Pretendard, sans-serif';
+    const tw = ctx.measureText(label).width + 16;
+    const bh = 20;
+    const bx = cx - tw / 2, by = cy + r + 6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, tw, bh, 10);
+    else ctx.rect(bx, by, tw, bh);
+    ctx.fillStyle = 'rgba(255,252,246,.94)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(29,36,32,.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = colors[st] || '#5f7a68';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, by + bh / 2 + 0.5);
+  });
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'start';
+}
+
+function cssVar(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/* ============ save ============ */
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toast);
+  window.__toast = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+document.getElementById('saveLogBtn').addEventListener('click', () => {
+  const date = todayKey();
+  const summary = document.getElementById('rxType').textContent.replace('밸런스 타입 · ', '');
+  const states = {};
+  const parts = [];
+  ZONES.forEach(z => {
+    const st = getState(z.id, z.def);
+    states[z.id] = st;
+    parts.push(z.short + ' ' + STATE_LABEL[st]);
+  });
+  const entry = { date, summary, detail: parts.join(' · '), score: balanceScore(), states };
+  const list = getHistory().filter(h => h.date !== date);
+  list.unshift(entry);
+  saveHistory(list.slice(0, 30));
+  let saveCount = 0;
+  try {
+    saveCount = (parseInt(localStorage.getItem('skin_save_count') || '0', 10) || 0) + 1;
+    localStorage.setItem('skin_save_count', String(saveCount));
+  } catch(e){}
+  renderHistory();
+  showToast('오늘의 밸런스를 기록했습니다');
+  setTimeout(() => AdBridge.maybeShowInterstitial(saveCount), 700);
+});
+
+/* ============ AdMob (Capacitor) ============ */
+/* 출시 전 교체: 아래 ADMOB_CONFIG의 bannerAdId를 정배 님 AdMob 광고 단위 ID로 바꾸고 testMode를 false로 변경 */
+const ADMOB_CONFIG = {
+  bannerAdId: 'ca-app-pub-3940256099942544/6300978111',        // Google 공식 테스트 배너 ID
+  interstitialAdId: 'ca-app-pub-3940256099942544/1033173712',  // Google 공식 테스트 전면 ID
+  testMode: true,                 // 실제 광고 ID로 교체하면 false
+  interstitialEverySaves: 3,      // 기록 저장 3회마다 전면 광고 1회 (0이면 사용 안 함)
+  nonPersonalized: false
+};
+
+const SKIN_TIPS = [
+  '세안 후 3분 안에 첫 수분 단계를 바르면 건조를 줄일 수 있어요.',
+  '자외선 차단제는 흐린 날에도 낮 외출 전에는 넉넉히 발라 주세요.',
+  '새 스킨케어 제품은 한 번에 하나씩, 한 부위에 먼저 테스트해 보세요.',
+  'T존은 가볍게, U존은 한 겹 더 — 부위마다 제형을 나눠 발라 보세요.',
+  '뜨거운 물과 잦은 각질 제거는 피부 장벽을 약하게 만들 수 있어요.',
+  '잘 때 베개 커버를 자주 갈아 주면 볼과 턱의 트러블 예방에 좋아요.',
+  '수분을 충분히 마시고 실내 습도는 40~60%로 유지해 보세요.'
+];
+
+function renderAdTip(){
+  const day = Math.floor(Date.now() / 86400000);
+  const el = document.getElementById('adTipText');
+  if (el) el.textContent = SKIN_TIPS[day % SKIN_TIPS.length];
+}
+
+const AdBridge = (function(){
+  let native = false;
+  let plugin = null;
+  let ready = false;
+  let interstitialBusy = false;
+
+  function detect(){
+    try {
+      const cap = window.Capacitor;
+      if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+      if (typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable('AdMob')) return null;
+      if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
+      if (typeof cap.registerPlugin === 'function') return cap.registerPlugin('AdMob');
+    } catch(e){}
+    return null;
+  }
+
+  function setNativeSlot(on){
+    const slot = document.getElementById('adSlot');
+    if (slot) slot.classList.toggle('is-native', !!on);
+  }
+
+  function listen(name, fn){
+    try {
+      if (plugin && typeof plugin.addListener === 'function') {
+        const p = plugin.addListener(name, fn);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch(e){}
+  }
+
+  async function init(){
+    plugin = detect();
+    native = !!plugin;
+    if (!native) { setNativeSlot(false); return; }
+    listen('bannerAdLoaded', () => setNativeSlot(true));
+    listen('bannerAdFailedToLoad', () => setNativeSlot(false));
+    try {
+      await plugin.initialize({ initializeForTesting: !!ADMOB_CONFIG.testMode });
+      await plugin.showBanner({
+        adId: ADMOB_CONFIG.bannerAdId,
+        adSize: 'ADAPTIVE_BANNER',
+        position: 'BOTTOM_CENTER',
+        margin: 0,
+        isTesting: !!ADMOB_CONFIG.testMode,
+        npa: !!ADMOB_CONFIG.nonPersonalized
+      });
+      ready = true;
+      setTimeout(() => { if (ready) setNativeSlot(true); }, 1500);
+    } catch(err){
+      ready = false;
+      setNativeSlot(false);
+      console.warn('[AdMob] 배너 광고를 불러오지 못했습니다:', err && err.message ? err.message : err);
+    }
+  }
+
+  async function maybeShowInterstitial(saveCount){
+    const every = Number(ADMOB_CONFIG.interstitialEverySaves) || 0;
+    if (!native || !ready || every <= 0 || interstitialBusy) return;
+    let count = 0;
+    try { count = parseInt(localStorage.getItem('skin_save_count') || '0', 10) || 0; } catch(e){}
+    if (saveCount != null && count !== saveCount) return;
+    if (count <= 0 || count % every !== 0) return;
+    interstitialBusy = true;
+    try {
+      await plugin.prepareInterstitial({
+        adId: ADMOB_CONFIG.interstitialAdId,
+        isTesting: !!ADMOB_CONFIG.testMode,
+        npa: !!ADMOB_CONFIG.nonPersonalized
+      });
+      await plugin.showInterstitial();
+    } catch(err){
+      console.warn('[AdMob] 전면 광고를 표시하지 못했습니다:', err && err.message ? err.message : err);
+    } finally {
+      interstitialBusy = false;
+    }
+  }
+
+  return { init, maybeShowInterstitial, isNative: () => native };
+})();
+
+/* ============ routine ============ */
+const ROUTINE_TOTAL = 6;
+const WEEK_KO = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+
+function routineKey(date){ return 'skin_routine_' + (date || todayKey()); }
+function getRoutineDone(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(routineKey()) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch(e){ return []; }
+}
+function saveRoutineDone(arr){ localStorage.setItem(routineKey(), JSON.stringify(arr)); }
+
+function pruneOldRoutines(){
+  try {
+    const keep = {};
+    for (let i = 0; i < 14; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      keep['skin_routine_' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')] = true;
+    }
+    const old = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf('skin_routine_') === 0 && !keep[k]) old.push(k);
+    }
+    old.forEach(k => localStorage.removeItem(k));
+  } catch(e){}
+}
+
+function routinePlan(){
+  const counts = { dry:0, normal:0, oily:0, sens:0 };
+  ZONES.forEach(z => counts[getState(z.id, z.def)]++);
+  let primary = 'mixed';
+  if (counts.sens >= 2) primary = 'sens';
+  else if (counts.dry >= 4) primary = 'dry';
+  else if (counts.oily >= 4) primary = 'oily';
+  else if (counts.normal >= 4 && counts.oily === 0) primary = 'normal';
+
+  const am2 = {
+    dry:    { main:'세안 후 3분 안에 수분 세럼 → 세라마이드 크림', sub:'건조한 부위에 장벽 크림을 한 겹 더 얹어 주세요.' },
+    oily:   { main:'가벼운 젤 세럼 → 논오일 수딩 크림', sub:'무거운 크림은 피하고 T존은 얇게 발라 주세요.' },
+    sens:   { main:'진정 토너 → 판테놀·시카 크림', sub:'붉은기가 있는 부위는 자극을 줄여 부드럽게 발라 주세요.' },
+    normal: { main:'수분 토너 → 얇은 로션', sub:'안정된 균형을 유지해 주세요.' },
+    mixed:  { main:'T존은 젤 타입, U존은 보습 크림으로 나누어 바르기', sub:'부위마다 제형과 양을 다르게 조절해 주세요.' }
+  }[primary];
+  const pm2 = {
+    dry:    { main:'세라마이드 크림을 한 겹 더 레이어링', sub:'세안 직후 수분이 빠져나가지 않게 막아 주세요.' },
+    oily:   { main:'피지·BHA 케어는 주 2~3회만, 오늘은 가벼운 보습', sub:'과한 각질 제거는 유수분 균형을 무너뜨릴 수 있어요.' },
+    sens:   { main:'각질 제거·레티놀은 잠시 쉬고 진정 보습만', sub:'새 제품은 한 부위에 먼저 테스트해 주세요.' },
+    normal: { main:'기본 보습 루틴 유지', sub:'새 제품은 한 번에 하나씩만 더해 주세요.' },
+    mixed:  { main:'T존은 가볍게, U존은 크림을 한 겹 더', sub:'건조한 부위와 번들거리는 부위를 나누어 발라 주세요.' }
+  }[primary];
+
+  return {
+    am: [
+      { id:'am1', main:'미온수로 짧고 부드럽게 세안', sub:'뜨거운 물과 강한 마찰은 피해 주세요.' },
+      { id:'am2', main:am2.main, sub:am2.sub },
+      { id:'am3', main:'자외선 차단제를 넉넉히 발라 마무리', sub:'흐린 날에도 낮 외출 전에는 꼭 발라 주세요.' }
+    ],
+    pm: [
+      { id:'pm1', main:'저녁 세안은 미온수로 짧게', sub:'메이크업과 자외선 차단제는 꼼꼼히 지워 주세요.' },
+      { id:'pm2', main:pm2.main, sub:pm2.sub },
+      { id:'pm3', main:'새 제품은 하나씩, 한 부위에 먼저 테스트', sub:'자극이 느껴지면 바로 사용을 멈춰 주세요.' }
+    ]
+  };
+}
+
+function renderRoutine(){
+  const boxAm = document.getElementById('routineAm');
+  if (!boxAm) return;
+  const plan = routinePlan();
+  const done = getRoutineDone();
+  const item = s => {
+    const on = done.indexOf(s.id) >= 0;
+    return '<label class="routine-item' + (on ? ' done' : '') + '">'
+      + '<input type="checkbox" data-step="' + s.id + '"' + (on ? ' checked' : '') + '>'
+      + '<span class="r-txt"><span class="r-main">' + s.main + '</span><span class="r-sub">' + s.sub + '</span></span>'
+      + '</label>';
+  };
+  boxAm.innerHTML = plan.am.map(item).join('');
+  document.getElementById('routinePm').innerHTML = plan.pm.map(item).join('');
+
+  const d = new Date();
+  document.getElementById('routineTitle').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEK_KO[d.getDay()] + ' 루틴';
+
+  const all = plan.am.concat(plan.pm);
+  const count = all.filter(s => done.indexOf(s.id) >= 0).length;
+  document.getElementById('routineProgress').textContent = count + ' / ' + ROUTINE_TOTAL + ' 완료';
+  document.getElementById('routineBar').style.width = Math.round((count / ROUTINE_TOTAL) * 100) + '%';
+}
+
+document.getElementById('routine').addEventListener('change', e => {
+  const cb = e.target.closest('input[data-step]');
+  if (!cb) return;
+  const done = new Set(getRoutineDone());
+  if (cb.checked) done.add(cb.dataset.step); else done.delete(cb.dataset.step);
+  const arr = Array.from(done);
+  saveRoutineDone(arr);
+  renderRoutine();
+  if (arr.length >= ROUTINE_TOTAL) showToast('오늘의 루틴을 모두 완료했어요');
+});
+
+/* ============ privacy ============ */
+const privacyModal = document.getElementById('privacyModal');
+function openPrivacy(){ privacyModal.hidden = false; }
+function closePrivacy(){ privacyModal.hidden = true; }
+document.getElementById('openPrivacy').addEventListener('click', openPrivacy);
+document.getElementById('privacyCloseBtn').addEventListener('click', closePrivacy);
+document.getElementById('privacyCloseX').addEventListener('click', closePrivacy);
+privacyModal.addEventListener('click', e => { if (e.target === privacyModal) closePrivacy(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!modal.hidden) closeSelfie();
+  if (!privacyModal.hidden) closePrivacy();
+});
+
+function wipeAllData(){
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.indexOf('skin_') === 0 || k === 'sb_cfg_v1')) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+  } catch(e){}
+  focusZone = null;
+  renderAll();
+}
+
+let wipeArm = 0;
+const wipeBtn = document.getElementById('wipeDataBtn');
+wipeBtn.addEventListener('click', () => {
+  const now = Date.now();
+  if (now - wipeArm > 3000) {
+    wipeArm = now;
+    wipeBtn.textContent = '한 번 더 누르면 모든 기록이 삭제됩니다';
+    setTimeout(() => {
+      if (Date.now() - wipeArm >= 3000) wipeBtn.textContent = '기기에 저장된 기록 전체 삭제';
+    }, 3100);
+    return;
+  }
+  wipeArm = 0;
+  wipeAllData();
+  wipeBtn.textContent = '기기에 저장된 기록 전체 삭제';
+  closePrivacy();
+  showToast('기기에 저장된 기록을 모두 삭제했습니다');
+});
+
+/* ============ init ============ */
+(function init(){
+  const d = new Date();
+  document.getElementById('dateStamp').textContent = fmtDate(todayKey()) + ' ' + WEEK[d.getDay()];
+  document.getElementById('footDate').textContent = '© ' + d.getFullYear() + ' 피부 밸런스';
+  renderLegend();
+
+  ZONES.forEach(z => {
+    const st = getState(z.id, z.def);
+    if (!localStorage.getItem('skin_metric_' + z.id)) setMetrics(z.id, Object.assign({}, PRESET[st]));
+  });
+
+  pruneOldRoutines();
+  renderAll();
+  renderAdTip();
+  AdBridge.init();
+})();
+</script>
+</body>
+</html>

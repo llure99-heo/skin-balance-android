@@ -1,0 +1,13 @@
+{
+  "appId": "com.justinheo.skinbalance",
+  "appName": "피부 밸런스",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f4f1eaff",
+    "webContentsDebuggingEnabled": false
+  }
+}

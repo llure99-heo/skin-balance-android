@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="color-scheme" content="light dark">
+<title>개인정보처리방침 | 피부 밸런스</title>
+<style>
+  :root{
+    --sat:env(safe-area-inset-top, 0px);
+    --sab:env(safe-area-inset-bottom, 0px);
+    --sal:env(safe-area-inset-left, 0px);
+    --sar:env(safe-area-inset-right, 0px);
+    --bg:#f4f1ea;
+    --paper:#fffdf8;
+    --paper-2:#f8f4ec;
+    --ink:#1d2420;
+    --muted:#6d766e;
+    --line:#e4ddcf;
+    --line-2:#d3cab8;
+    --accent:#5f7a68;
+    --sage-deep:color-mix(in srgb, var(--accent) 62%, var(--ink));
+    --shadow-sm:0 10px 24px -18px rgba(29,36,32,.4);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101312;
+      --paper:#181d1a;
+      --paper-2:#1d231f;
+      --ink:#ece7db;
+      --muted:#9ba49b;
+      --line:#2a312b;
+      --line-2:#3b433b;
+      --shadow-sm:0 10px 24px -18px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg);-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 12% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+      radial-gradient(700px 460px at 96% 4%, color-mix(in srgb, #b07b4f 7%, transparent), transparent 72%);
+    background-repeat:no-repeat;
+    color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    line-height:1.7;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+    padding-top:var(--sat);
+  }
+  .wrap{
+    max-width:760px;margin:0 auto;
+    padding-top:0;
+    padding-right:calc(18px + var(--sar));
+    padding-bottom:calc(40px + var(--sab));
+    padding-left:calc(18px + var(--sal));
+  }
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:20px 0 16px;border-bottom:1px solid var(--line);
+  }
+  .lockup{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  .seal{
+    width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:10px;
+    font-family:Georgia,serif;font-size:16px;color:var(--sage-deep);background:var(--paper);
+  }
+  .lockup-name{font-size:14px;font-weight:700}
+  .back{
+    font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;
+  }
+  .back:hover{color:var(--ink)}
+  .eyebrow{
+    display:block;margin:30px 0 6px;
+    font-family:Georgia,serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+  }
+  h1{margin:0 0 8px;font-family:Georgia,'Noto Serif KR',serif;font-weight:500;font-size:clamp(24px,5vw,32px);letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    padding:22px 20px;box-shadow:var(--shadow-sm);
+  }
+  .note{
+    padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--paper-2);
+    font-size:13px;color:var(--ink);line-height:1.7;margin-bottom:22px;
+  }
+  h2{
+    margin:24px 0 8px;font-family:Georgia,'Noto Serif KR',serif;font-weight:600;
+    font-size:16px;letter-spacing:-.01em;color:var(--ink);
+  }
+  h2:first-of-type{margin-top:0}
+  p{margin:0 0 8px;color:var(--muted)}
+  ul{margin:0 0 8px;padding-left:20px;color:var(--muted)}
+  li{margin-bottom:5px}
+  strong{color:var(--ink)}
+  a{color:var(--sage-deep)}
+  .table{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:13px}
+  .table th,.table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:var(--muted)}
+  .table th{background:var(--paper-2);color:var(--ink);font-weight:600;white-space:nowrap}
+  .meta{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  footer{margin-top:22px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  @media (max-width:520px){
+    .card{padding:18px 16px;border-radius:16px}
+    .table{display:block;overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="lockup" href="index.html">
+      <span class="seal">B</span>
+      <span class="lockup-name">피부 밸런스</span>
+    </a>
+    <a class="back" href="index.html">← 앱으로 돌아가기</a>
+  </header>
+
+  <span class="eyebrow">Privacy Policy</span>
+  <h1>개인정보처리방침</h1>
+  <p class="lead">피부 밸런스(이하 "앱")는 이용자의 정보를 안전하게 다루기 위해 다음과 같이 개인정보 처리 방침을 안내합니다.</p>
+
+  <div class="card">
+    <div class="note">
+      입력한 피부 기록·사진은 <strong>사용자 기기 내부(localStorage)</strong>에만 저장되며 외부 서버로 전송되지 않습니다.
+      단, 무료 앱 제공을 위해 <strong>Google AdMob 광고</strong>가 포함될 수 있습니다.
+    </div>
+
+    <h2>1. 수집하는 정보와 이용 목적</h2>
+    <p>앱은 회원가입이나 로그인을 요구하지 않으며, 이름·전화번호·이메일 주소처럼 이용자를 직접 식별할 수 있는 개인정보를 수집하지 않습니다. 앱에서 처리하는 정보는 다음과 같습니다.</p>
+    <table class="table">
+      <tr><th>구분</th><th>내용</th><th>저장 위치</th></tr>
+      <tr><td>피부 기록</td><td>부위별 피부 상태, 밸런스 수치, 측정 기록, 오늘의 루틴 체크</td><td>기기 내부 저장소(localStorage)</td></tr>
+      <tr><td>얼굴 사진</td><td>이용자가 직접 선택한 사진 1장(부위별 밝기·붉은기 분석용)</td><td>저장하지 않음(메모리에서 분석 후 폐기)</td></tr>
+      <tr><td>광고 정보</td><td>Google AdMob의 광고 게재를 위한 기기 광고 ID 등</td><td>Google AdMob 정책에 따름</td></tr>
+    </table>
+
+    <h2>2. 사진 처리 방식</h2>
+    <p>이용자가 촬영하거나 앨범에서 고른 얼굴 사진은 기기 안에서만 부위별 빛 반사와 붉은기를 계산하는 데 사용됩니다. 분석이 끝난 사진은 앱이 저장하지 않으며 외부 서버나 광고 사업자에게 전송하지 않습니다.</p>
+    <p>사진은 운영체제가 제공하는 카메라 또는 사진 선택 화면을 통해 이용자가 직접 고른 경우에만 사용합니다. 앱은 카메라·사진 권한을 별도로 요구하지 않습니다.</p>
+
+    <h2>3. 보관 및 삭제</h2>
+    <ul>
+      <li>피부 기록과 루틴 체크는 기기 내부 저장소에만 보관되며, 외부 서버로 전송되거나 백업되지 않습니다.</li>
+      <li>앱 안의 <strong>기기에 저장된 기록 전체 삭제</strong>를 누르면 기기에 저장된 모든 기록이 즉시 삭제됩니다.</li>
+      <li>앱을 삭제하면 기기에 저장된 기록도 함께 삭제됩니다.</li>
+    </ul>
+
+    <h2>4. 제3자 제공 및 광고</h2>
+    <p>앱은 무료로 제공되며, 운영을 위해 Google AdMob 광고가 포함될 수 있습니다. AdMob은 광고 게재와 측정을 위해 기기의 광고 ID, 대략적인 기기 정보, 앱 이용 정보 등을 수집·이용할 수 있습니다.</p>
+    <ul>
+      <li>앱은 이용자의 피부 기록과 사진을 광고 사업자에게 제공하지 않습니다.</li>
+      <li>Google의 개인정보 처리 방식은 <a href="https://policies.google.com/privacy" rel="noopener">Google 개인정보처리방침</a>과 <a href="https://policies.google.com/technologies/ads" rel="noopener">Google 광고 안내</a>에서 확인할 수 있습니다.</li>
+      <li>이용자는 기기 설정(설정 &gt; 개인정보 보호 &gt; 광고)에서 맞춤 광고를 거부하거나 광고 ID를 재설정할 수 있습니다.</li>
+    </ul>
+
+    <h2>5. 이용자의 권리</h2>
+    <p>모든 기록은 기기에만 저장되므로, 이용자는 언제든지 앱 안의 기록 삭제 기능이나 앱 삭제를 통해 직접 모든 기록을 지울 수 있습니다. 앱은 계정을 만들지 않으므로 별도의 열람·정정 요청 절차를 두지 않습니다.</p>
+
+    <h2>6. 아동의 개인정보</h2>
+    <p>앱은 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>
+
+    <h2>7. 안전성</h2>
+    <p>피부 기록과 사진은 기기 밖으로 전송되지 않으므로, 기기 분실·도난 시에는 기기의 잠금 등 보안 설정으로 보호됩니다. 기기 자체를 다른 사람과 공유하는 경우에는 앱의 기록 삭제 기능으로 기록을 지워 주세요.</p>
+
+    <h2>8. 방침의 변경</h2>
+    <p>이 개인정보처리방침은 법령이나 앱 기능의 변경에 따라 개정될 수 있습니다. 중요한 변경이 있는 경우 앱 내 안내 또는 이 페이지를 통해 알려 드립니다.</p>
+
+    <h2>9. 문의처</h2>
+    <p>개인정보 처리와 관련한 문의는 Galaxy Store 앱 등록 정보에 표시된 개발자 연락처로 보내 주세요.</p>
+
+    <p class="meta">시행일: 2026년 12월 19일 · 최초 게시일: 2026년 12월 19일</p>
+  </div>
+
+  <footer>
+    <div>피부 밸런스 — 오늘의 피부 밸런스 · 맞춤 스킨케어 루틴</div>
+    <div>이 앱의 사진 분석 결과는 참고용 정보이며 피부과 진료를 대신하지 않습니다.</div>
+  </footer>
+</div>
+</body>
+</html>
